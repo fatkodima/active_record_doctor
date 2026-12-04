@@ -33,6 +33,8 @@ module ActiveRecordDoctor
       def detect
         each_model(except: config(:ignore_models), existing_tables_only: true) do |model|
           each_attribute(model, except: config(:ignore_attributes), type: [:string, :text]) do |column|
+            next if encrypted_attribute?(model, column.name.to_sym)
+
             table = model.table_name
             model_maximum = maximum_allowed_by_length_validation(model, column.name)
             database_maximum = column_limit(table, column)
@@ -51,6 +53,10 @@ module ActiveRecordDoctor
             )
           end
         end
+      end
+
+      def encrypted_attribute?(model, column)
+        model.encrypted_attributes&.include?(column)
       end
 
       def maximum_allowed_by_length_validation(model, column)

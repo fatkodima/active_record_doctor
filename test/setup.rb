@@ -11,6 +11,7 @@ require "active_record"
 require "pg"
 require "mysql2"
 require "sqlite3"
+require "minitest/mock"
 
 adapter = ENV.fetch("DATABASE_ADAPTER")
 
